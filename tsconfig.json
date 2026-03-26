@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "outDir": "dist",
     "rootDir": "src",
+    "jsx": "react-jsx",
     "resolveJsonModule": true,
     "isolatedModules": true
   },
