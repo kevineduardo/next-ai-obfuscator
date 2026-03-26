@@ -17,6 +17,8 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepublishOnly": "npm run build",
+    "prepare": "tsup",
     "dev": "tsup --watch",
     "lint": "eslint src/",
     "typecheck": "tsc --noEmit"
@@ -37,7 +39,9 @@
   },
   "dependencies": {
     "cheerio": "^1.0.0",
-    "picomatch": "^4.0.0"
+    "picomatch": "^4.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
@@ -45,8 +49,6 @@
     "@typescript-eslint/eslint-plugin": "^8.57.2",
     "@typescript-eslint/parser": "^8.57.2",
     "eslint": "^10.1.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.0.0",
     "webpack": "^5.105.4"
   }
 }
