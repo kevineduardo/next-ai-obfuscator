@@ -1,0 +1,52 @@
+{
+  "name": "next-ai-obfuscator",
+  "version": "1.0.0",
+  "description": "Next.js plugin that injects decoy HTML content to confuse AI scrapers and LLMs",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "nextjs",
+    "next",
+    "ai",
+    "obfuscator",
+    "anti-scraping",
+    "llm",
+    "protection",
+    "plugin"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "next": ">=13.0.0"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "picomatch": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/picomatch": "^3.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.57.2",
+    "@typescript-eslint/parser": "^8.57.2",
+    "eslint": "^10.1.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.0.0",
+    "webpack": "^5.105.4"
+  }
+}
