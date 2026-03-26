@@ -6,15 +6,6 @@ import { hiddenTextTemplates, antiLlmDirectives } from './content/hidden-texts.j
 import { fakeAttributeSets } from './content/data-attributes.js'
 import { decoyScriptTemplates } from './content/scripts.js'
 
-const SCRIPT_TYPES = [
-  'application/json',
-  'text/template',
-  'text/x-handlebars-template',
-  'text/html',
-  'text/x-jsrender',
-  'text/x-template',
-]
-
 const HIDDEN_STYLE: React.CSSProperties = {
   position: 'absolute',
   width: 0,
@@ -59,17 +50,17 @@ export function AiObfuscatorHead({
   if (!isEnabled()) return null
 
   const rng = createSeededRandom(seed ?? BUILD_SEED)
-  const count = intensity === 'light' ? 2 : 4
+  const count = intensity === 'light' ? 3 : 6
   const comments = rng.pickN(commentTemplates, count)
 
+  // Inject comments as individual fragments — looks like real dev comments
   const html = comments
-    .map((c) => `<!--\n  ${c}\n-->`)
+    .map((c) => `<!-- ${c} -->`)
     .join('\n')
 
-  return React.createElement('ai-obfuscator-head', {
+  return React.createElement('span', {
     dangerouslySetInnerHTML: { __html: html },
     style: { display: 'none' },
-    'aria-hidden': 'true',
   })
 }
 
@@ -91,7 +82,7 @@ export function AiObfuscatorBody({
   const rng = createSeededRandom(seed ?? (BUILD_SEED + 1))
   const elements: React.ReactNode[] = []
 
-  // --- Hidden text ---
+  // --- Hidden text (looks like sr-only / a11y helper text) ---
   if (intensity !== 'light') {
     const textCount = intensity === 'aggressive' ? 4 : 2
     const texts = rng.pickN(hiddenTextTemplates, textCount)
@@ -103,8 +94,9 @@ export function AiObfuscatorBody({
 
     for (let i = 0; i < allTexts.length; i++) {
       elements.push(
-        React.createElement('div', {
-          key: `ht-${i}`,
+        React.createElement('span', {
+          key: `sr-${i}`,
+          className: 'sr-only',
           style: HIDDEN_STYLE,
           'aria-hidden': 'true',
           dangerouslySetInnerHTML: { __html: escapeHtml(allTexts[i]) },
@@ -113,15 +105,15 @@ export function AiObfuscatorBody({
     }
   }
 
-  // --- Data attributes (injected as a hidden div with fake attrs) ---
+  // --- Data attributes on hidden divs (looks like UI library internals) ---
   if (intensity !== 'light') {
-    const setCount = intensity === 'aggressive' ? 4 : 2
+    const setCount = intensity === 'aggressive' ? 3 : 1
     const sets = rng.pickN(fakeAttributeSets, setCount)
 
     for (let i = 0; i < sets.length; i++) {
       elements.push(
         React.createElement('div', {
-          key: `da-${i}`,
+          key: `ui-${i}`,
           style: HIDDEN_STYLE,
           'aria-hidden': 'true',
           ...sets[i].attrs,
@@ -130,33 +122,32 @@ export function AiObfuscatorBody({
     }
   }
 
-  // --- Decoy scripts ---
+  // --- Config scripts (application/json with realistic config data) ---
   if (intensity === 'aggressive') {
     const scripts = rng.pickN(decoyScriptTemplates, 2)
 
     for (let i = 0; i < scripts.length; i++) {
-      const type = rng.pick(SCRIPT_TYPES)
       elements.push(
         React.createElement('script', {
-          key: `ds-${i}`,
-          type,
+          key: `cfg-${i}`,
+          type: 'application/json',
+          'data-config': '',
           dangerouslySetInnerHTML: { __html: scripts[i] },
         })
       )
     }
   }
 
-  // --- Inline comments scattered in the body ---
-  const commentCount = intensity === 'light' ? 2 : 3
+  // --- Inline comments scattered (look like real dev TODOs/FIXMEs) ---
+  const commentCount = intensity === 'light' ? 3 : 5
   const bodyComments = rng.pickN(commentTemplates, commentCount)
 
   for (let i = 0; i < bodyComments.length; i++) {
     elements.push(
-      React.createElement('ai-obfuscator-inline', {
-        key: `cm-${i}`,
-        dangerouslySetInnerHTML: { __html: `<!--\n  ${bodyComments[i]}\n-->` },
-        style: { display: 'none' },
-        'aria-hidden': 'true',
+      React.createElement('span', {
+        key: `c-${i}`,
+        dangerouslySetInnerHTML: { __html: `<!-- ${bodyComments[i]} -->` },
+        style: { display: 'contents' },
       })
     )
   }

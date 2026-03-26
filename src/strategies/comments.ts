@@ -3,29 +3,28 @@ import type { StrategyContext } from '../types.js'
 import { commentTemplates } from '../content/comments.js'
 
 export function applyComments($: CheerioAPI, ctx: StrategyContext): void {
-  const comments = ctx.pickN(commentTemplates, ctx.config.intensity === 'light' ? 2 : 4)
+  const count = ctx.config.intensity === 'light' ? 3 : 6
+  const comments = ctx.pickN(commentTemplates, count)
 
-  // Replace placeholders
-  const processed = comments.map((c) =>
-    c
-      .replace('{{HASH}}', Math.random().toString(36).slice(2, 14))
-      .replace('{{TIMESTAMP}}', new Date().toISOString())
-  )
-
-  // Insert at strategic positions
+  // Scatter short comments throughout the document like real dev notes
   const head = $('head')
-  if (head.length && processed[0]) {
-    head.prepend(`<!--\n  ${processed[0]}\n-->`)
-  }
-
   const body = $('body')
-  if (body.length && processed[1]) {
-    body.prepend(`<!--\n  ${processed[1]}\n-->`)
+
+  // First 2 in <head>
+  if (head.length) {
+    for (let i = 0; i < Math.min(2, comments.length); i++) {
+      head.append(`<!-- ${comments[i]} -->`)
+    }
   }
 
-  // Add remaining comments near structural divs
-  const divs = $('body > div, body > main, body > section')
-  for (let i = 2; i < processed.length && i - 2 < divs.length; i++) {
-    $(divs[i - 2]).before(`<!--\n  ${processed[i]}\n-->`)
+  // Rest scattered in <body> near structural elements
+  const targets = $('body > div, main, section, header, footer, nav').toArray()
+  for (let i = 2; i < comments.length; i++) {
+    if (targets.length > 0) {
+      const target = ctx.pick(targets)
+      $(target).before(`<!-- ${comments[i]} -->`)
+    } else if (body.length) {
+      body.prepend(`<!-- ${comments[i]} -->`)
+    }
   }
 }
